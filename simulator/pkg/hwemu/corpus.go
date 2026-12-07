@@ -13,6 +13,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/matbun/joulie/pkg/fsname"
 	"k8s.io/apimachinery/pkg/api/resource"
 	"sigs.k8s.io/yaml"
 )
@@ -36,7 +37,7 @@ const renderCorpusSource = "corpus"
 // (cmd/agent/testdata/hardware/<machine>), so the rendered tree replays the
 // capture through the same paths a real node has:
 //
-//   - the flat powercap/intel-rapl:N[:M] capture becomes the nested tree with
+//   - the flat powercap/intel-rapl%3AN[%3AM] capture (':' stored as '%3A') becomes the nested tree with
 //     its class links. Every captured file is kept, as extraFiles, and the
 //     captured energy_uj is the start value. A zone in writeRejectingZones
 //     gets a directory for constraint_0_power_limit_uw;
@@ -265,9 +266,10 @@ func renderCorpusPowercap(dir string, rejecting []string, src func(string) strin
 		if !e.IsDir() {
 			continue
 		}
-		parts := strings.Split(e.Name(), ":")
+		// A capture stores the sysfs name through fsname.Encode.
+		parts := strings.Split(fsname.Decode(e.Name()), ":")
 		if len(parts) < 2 || len(parts) > 3 {
-			return nil, maxPkgW, fmt.Errorf("powercap/%s is not <control type>:<zone>[:<subzone>]", e.Name())
+			return nil, maxPkgW, fmt.Errorf("powercap/%s is not <control type>:<zone>[:<subzone>] (':' stored as '%%3A')", e.Name())
 		}
 		zd := zoneDir{ct: parts[0]}
 		for _, s := range parts[1:] {
@@ -291,9 +293,10 @@ func renderCorpusPowercap(dir string, rejecting []string, src func(string) strin
 			key += ":" + strconv.FormatInt(int64(i), 16)
 		}
 		used[key] = true
-		zsrc := func(file string) string { return src("powercap/" + key + "/" + file) }
+		diskKey := fsname.Encode(key)
+		zsrc := func(file string) string { return src("powercap/" + diskKey + "/" + file) }
 		files := map[string]string{}
-		ents, err := os.ReadDir(filepath.Join(dir, key))
+		ents, err := os.ReadDir(filepath.Join(dir, diskKey))
 		if err != nil {
 			return ZoneSpec{}, err
 		}
@@ -301,7 +304,7 @@ func renderCorpusPowercap(dir string, rejecting []string, src func(string) strin
 			if e.IsDir() {
 				continue
 			}
-			b, err := os.ReadFile(filepath.Join(dir, key, e.Name()))
+			b, err := os.ReadFile(filepath.Join(dir, diskKey, e.Name()))
 			if err != nil {
 				return ZoneSpec{}, err
 			}

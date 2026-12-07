@@ -67,11 +67,12 @@ needed to describe hardware except hardware.
 ```
 cmd/agent/testdata/hardware/<machine>/
   powercap/                 copy of /sys/class/powercap, one directory per zone
-    intel-rapl:0/name                    package-0
-    intel-rapl:0/constraint_0_max_power_uw
-    intel-rapl:0/constraint_0_power_limit_uw
-    intel-rapl:0/energy_uj
-    intel-rapl:0:0/name                  dram
+                            (':' in a zone name is written '%3A': ':' is not valid in Windows file names)
+    intel-rapl%3A0/name                    package-0
+    intel-rapl%3A0/constraint_0_max_power_uw
+    intel-rapl%3A0/constraint_0_power_limit_uw
+    intel-rapl%3A0/energy_uj
+    intel-rapl%3A0%3A0/name                  dram
     ...
   cpuinfo                   copy of /proc/cpuinfo
   cpufreq-driver            the active cpufreq scaling driver, if any

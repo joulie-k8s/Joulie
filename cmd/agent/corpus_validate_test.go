@@ -35,6 +35,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/matbun/joulie/api/v1alpha1"
+	"github.com/matbun/joulie/pkg/fsname"
 	"k8s.io/apimachinery/pkg/api/resource"
 	"sigs.k8s.io/yaml"
 )
@@ -117,7 +118,8 @@ var corpusMachineYAMLKeys = map[string]bool{
 }
 
 // corpusZoneDirPattern is how sysfs names a powercap zone: intel-rapl:0 for a
-// package zone, intel-rapl:0:0 for one of its sub-zones.
+// package zone, intel-rapl:0:0 for one of its sub-zones. A capture stores the
+// name through fsname.Encode, because ':' is not valid in Windows file names.
 var corpusZoneDirPattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*:[0-9]+(:[0-9]+)?$`)
 
 // corpusZoneFilePattern lists the attributes the capture script copies out of a
@@ -430,11 +432,12 @@ func validateCorpusMachineYAML(p *corpusProblems, dir string) {
 		}
 	}
 	for _, zone := range meta.WriteRejectingZones {
-		limit := filepath.Join(dir, corpusPowercapDir, zone, "constraint_0_power_limit_uw")
+		zoneDir := fsname.Encode(zone)
+		limit := filepath.Join(dir, corpusPowercapDir, zoneDir, "constraint_0_power_limit_uw")
 		if _, err := os.Stat(limit); err != nil {
 			p.addf(file, 0, "writeRejectingZones names %q, but %s/%s/constraint_0_power_limit_uw does not exist. "+
 				"Fix: name a zone directory that is in this capture, or drop the entry",
-				zone, corpusPowercapDir, zone)
+				zone, corpusPowercapDir, zoneDir)
 		}
 	}
 }
@@ -515,9 +518,9 @@ func validateCorpusPowercap(p *corpusProblems, dir string) {
 			continue
 		}
 		zones++
-		if !corpusZoneDirPattern.MatchString(name) {
-			p.addf(rel, 0, "is not a powercap zone name. Fix: keep the sysfs directory names, such as "+
-				"intel-rapl:0 for a package zone and intel-rapl:0:0 for one of its sub-zones")
+		if !corpusZoneDirPattern.MatchString(fsname.Decode(name)) || fsname.Encode(fsname.Decode(name)) != name {
+			p.addf(rel, 0, "is not a powercap zone name. Fix: use the sysfs directory names with ':' written as '%%3A', such as "+
+				"intel-rapl%%3A0 for a package zone and intel-rapl%%3A0%%3A0 for one of its sub-zones")
 		}
 		zoneFiles, err := os.ReadDir(filepath.Join(root, name))
 		if err != nil {
@@ -1149,12 +1152,13 @@ func newCorpusTestMachine(t *testing.T) (root, machine, dir string) {
 		{"intel-rapl:0", "package-0", "165000000", "165000000"},
 		{"intel-rapl:0:0", "dram", "0", "47250000"},
 	} {
-		corpusWrite(t, dir, filepath.Join("powercap", z.name, "name"), z.kind+"\n")
-		corpusWrite(t, dir, filepath.Join("powercap", z.name, "enabled"), "1\n")
-		corpusWrite(t, dir, filepath.Join("powercap", z.name, "energy_uj"), "10000000000\n")
-		corpusWrite(t, dir, filepath.Join("powercap", z.name, "constraint_0_name"), "long_term\n")
-		corpusWrite(t, dir, filepath.Join("powercap", z.name, "constraint_0_power_limit_uw"), z.limit+"\n")
-		corpusWrite(t, dir, filepath.Join("powercap", z.name, "constraint_0_max_power_uw"), z.max+"\n")
+		zdir := fsname.Encode(z.name)
+		corpusWrite(t, dir, filepath.Join("powercap", zdir, "name"), z.kind+"\n")
+		corpusWrite(t, dir, filepath.Join("powercap", zdir, "enabled"), "1\n")
+		corpusWrite(t, dir, filepath.Join("powercap", zdir, "energy_uj"), "10000000000\n")
+		corpusWrite(t, dir, filepath.Join("powercap", zdir, "constraint_0_name"), "long_term\n")
+		corpusWrite(t, dir, filepath.Join("powercap", zdir, "constraint_0_power_limit_uw"), z.limit+"\n")
+		corpusWrite(t, dir, filepath.Join("powercap", zdir, "constraint_0_max_power_uw"), z.max+"\n")
 	}
 	return root, machine, dir
 }
@@ -1386,17 +1390,17 @@ func TestCorpusValidatorRejects(t *testing.T) {
 		// --- powercap ---
 		{
 			name:   "zone without a name file",
-			mutate: func(t *testing.T, dir string) { corpusRemove(t, dir, "powercap/intel-rapl:0/name") },
-			want:   `powercap/intel-rapl:0: has no non empty "name" file`,
+			mutate: func(t *testing.T, dir string) { corpusRemove(t, dir, "powercap/intel-rapl%3A0/name") },
+			want:   `powercap/intel-rapl%3A0: has no non empty "name" file`,
 		},
 		{
 			name: "zone without a constraint_0 file",
 			mutate: func(t *testing.T, dir string) {
-				corpusRemove(t, dir, "powercap/intel-rapl:0/constraint_0_name")
-				corpusRemove(t, dir, "powercap/intel-rapl:0/constraint_0_power_limit_uw")
-				corpusRemove(t, dir, "powercap/intel-rapl:0/constraint_0_max_power_uw")
+				corpusRemove(t, dir, "powercap/intel-rapl%3A0/constraint_0_name")
+				corpusRemove(t, dir, "powercap/intel-rapl%3A0/constraint_0_power_limit_uw")
+				corpusRemove(t, dir, "powercap/intel-rapl%3A0/constraint_0_max_power_uw")
 			},
-			want: "powercap/intel-rapl:0: has no constraint_0_* file",
+			want: "powercap/intel-rapl%3A0: has no constraint_0_* file",
 		},
 		{
 			name: "zone directory is not a zone name",
@@ -1408,8 +1412,8 @@ func TestCorpusValidatorRejects(t *testing.T) {
 		},
 		{
 			name:   "unexpected file inside a zone",
-			mutate: func(t *testing.T, dir string) { corpusWrite(t, dir, "powercap/intel-rapl:0/uevent", "x\n") },
-			want:   "powercap/intel-rapl:0/uevent: unexpected file in a powercap zone",
+			mutate: func(t *testing.T, dir string) { corpusWrite(t, dir, "powercap/intel-rapl%3A0/uevent", "x\n") },
+			want:   "powercap/intel-rapl%3A0/uevent: unexpected file in a powercap zone",
 		},
 		// --- GPU output ---
 		{
