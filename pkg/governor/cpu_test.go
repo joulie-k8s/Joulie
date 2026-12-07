@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	joulie "github.com/matbun/joulie/pkg/api"
+	"github.com/matbun/joulie/pkg/fsname"
 )
 
 // sysfsTree is a synthetic host /sys holding every attribute a plan in these
@@ -20,7 +21,9 @@ const sysfsTree = "testdata/sysfs"
 func requireWritesExist(t *testing.T, p Plan) {
 	t.Helper()
 	for _, w := range p.Writes {
-		if _, err := os.Stat(filepath.Join(sysfsTree, filepath.FromSlash(w.RelPath))); err != nil {
+		// The tree stores sysfs names through fsname.Encode, as ':' is not valid in Windows file names.
+		onDisk := fsname.Encode(w.RelPath)
+		if _, err := os.Stat(filepath.Join(sysfsTree, filepath.FromSlash(onDisk))); err != nil {
 			t.Errorf("planned write to %s, which the synthetic sysfs tree does not hold: %v", w.RelPath, err)
 		}
 	}

@@ -358,7 +358,8 @@ zone_count=0
 if [ -d "$POWERCAP_SRC" ]; then
 	for zone in "$POWERCAP_SRC"/*; do
 		[ -d "$zone" ] || continue
-		base=$(basename "$zone")
+		# Percent-encode the name (same mapping as pkg/fsname): ':' is not valid in Windows file names.
+		base=$(basename "$zone" | sed 's/%/%25/g; s/:/%3A/g')
 		mkdir -p "$DEST/powercap/$base"
 		for f in name enabled energy_uj max_energy_range_uj \
 			constraint_0_name constraint_0_power_limit_uw \
