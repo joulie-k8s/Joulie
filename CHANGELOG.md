@@ -30,7 +30,8 @@ The user-visible changes of each release, what to check when upgrading, and the 
 
 ### Security
 
-- The binaries and images are built with Go 1.26.11 instead of Go 1.26.10, which fixes GO-2026-6859 (`net/http`: an HTTP/1 server crash from a race in `MaxBytesReader`).
+- The binaries and images are built with Go 1.26.12 instead of Go 1.26.10, which fixes GO-2026-6859 (`net/http`: an HTTP/1 server crash from a race in `MaxBytesReader`), GO-2026-7037 (excessive allocations when parsing media types), GO-2026-7039 (`mime/multipart`: small field names keep large headers in memory), GO-2026-7049 (`net/http`: an HTTPS proxy's HTTP/2 connection pooled under the target's name), GO-2026-7051 (`net/http`: excessive CPU use in IDNA processing) and GO-2026-7052 (`net/http/httputil`: excessive CPU use in `ReverseProxy` when forwarding many trailers).
+- `golang.org/x/net` is v0.64.0, which fixes its own copies of GO-2026-7051 and GO-2026-7052.
 
 ## v0.3.0 (2026-11-11)
 

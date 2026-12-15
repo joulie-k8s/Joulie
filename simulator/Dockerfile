@@ -5,7 +5,7 @@
 # The builder runs on the build host's platform and cross-compiles for the
 # target one (docker buildx build --platform linux/amd64,linux/arm64), so no
 # stage needs emulation: the final stage only copies the static binaries.
-FROM --platform=$BUILDPLATFORM golang:1.26.11@sha256:7af425da11f4fc1a9308eb704369e3f6d1c44e35bac0f874a59ade3f20fdc07e AS builder
+FROM --platform=$BUILDPLATFORM golang:1.26.12@sha256:5f240956f965ebed294243ca174e775f8357e25d3a7bce8923d69c0909b08f7f AS builder
 WORKDIR /src
 ARG TARGETOS
 ARG TARGETARCH
