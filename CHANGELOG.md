@@ -27,6 +27,7 @@ The user-visible changes of each release, what to check when upgrading, and the 
 ### Docs
 
 - The `/debug/scoring` example of the scheduler extender page shows what the endpoint writes: the default coefficients under their Go field names, `CPUUtilCoeff` 0.7, `GPUUtilCoeffStandard` 0.65 and `GPUUtilCoeffPerformance` 0.85 among them, where it showed 0.8, 0.6 and 0.9 under other keys, and the node key `gpuMaxWattsPerGPU`.
+- A new page, Mission and Related Projects, states why Joulie exists and lists other projects that work toward more sustainable cloud computing.
 
 ### Security
 

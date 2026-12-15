@@ -9,6 +9,8 @@ menu:
 Joulie is a Kubernetes-native energy management system that uses per-node digital twins to optimize data center power consumption.
 The twins, fed by real-time telemetry, drive power caps (RAPL, NVML) and scheduling decisions that steer workloads toward the most energy-efficient nodes.
 
+Our main goal is to contribute to sustainability in the cloud: it is our founding mission, and the reason we are developing Joulie. Other projects share it, and we encourage you to have a look at them too: see [Mission and Related Projects]({{< relref "/docs/mission.md" >}}).
+
 ## How it works
 
 - Telemetry feeds the digital twin.
@@ -31,3 +33,4 @@ Results so far come from the simulator, whose energy figures do not show what Jo
 3. [Hardware]({{< relref "/docs/hardware/_index.md" >}}): CPU and GPU support
 4. [Simulator]({{< relref "/docs/simulator/_index.md" >}}): a cluster without the hardware
 5. [Experiments]({{< relref "/docs/experiments/_index.md" >}}): what the simulator measures
+6. [Mission and Related Projects]({{< relref "/docs/mission.md" >}}): why Joulie exists, and other projects with the same goal
