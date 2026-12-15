@@ -34,6 +34,7 @@ import (
 	"testing"
 
 	"github.com/matbun/joulie/pkg/agent/dvfs"
+	"github.com/matbun/joulie/pkg/fsname"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -235,7 +236,7 @@ func TestHardwareFixtureCorpusRAPLWrites(t *testing.T) {
 				if err != nil {
 					continue
 				}
-				original, err := os.ReadFile(filepath.Join(dir, "powercap", zone, "constraint_0_power_limit_uw"))
+				original, err := os.ReadFile(filepath.Join(dir, "powercap", fsname.Encode(zone), "constraint_0_power_limit_uw"))
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -462,7 +463,8 @@ func corpusNode(t *testing.T, machine, dir string, meta corpusMachine) *corev1.N
 
 // copyCorpusPowercap copies the captured powercap tree into a writable temp
 // directory and returns its path, or "" when the machine has no RAPL. A copy
-// is required because applyRAPLPackageCap writes into it.
+// is required because applyRAPLPackageCap writes into it. Zone directories get
+// their sysfs names back in the copy.
 func copyCorpusPowercap(t *testing.T, dir string) string {
 	t.Helper()
 	src := filepath.Join(dir, "powercap")
@@ -478,7 +480,7 @@ func copyCorpusPowercap(t *testing.T, dir string) string {
 		if !zone.IsDir() {
 			continue
 		}
-		zoneDst := filepath.Join(dst, zone.Name())
+		zoneDst := filepath.Join(dst, fsname.Decode(zone.Name()))
 		if err := os.MkdirAll(zoneDst, 0o755); err != nil {
 			t.Fatal(err)
 		}

@@ -80,8 +80,10 @@ the thing a reviewer will question.
 
 ### `powercap/`
 
-One directory per zone, named the way sysfs names it (`intel-rapl:0`,
-`intel-rapl:0:0`). Every zone needs its `name` file, because the agent selects
+One directory per zone, named the way sysfs names it with `:` written as `%3A`,
+because `:` is not valid in Windows file names (`intel-rapl%3A0`,
+`intel-rapl%3A0%3A0`; `writeRejectingZones` in `machine.yaml` keeps the sysfs
+spelling `intel-rapl:0:0`). Every zone needs its `name` file, because the agent selects
 package zones by that file and never by the directory pattern, and at least one
 `constraint_0_*` file.
 

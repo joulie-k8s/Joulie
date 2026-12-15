@@ -17,6 +17,7 @@ import (
 	"k8s.io/apimachinery/pkg/api/resource"
 	"sigs.k8s.io/yaml"
 
+	"github.com/matbun/joulie/pkg/fsname"
 	"github.com/matbun/joulie/simulator/pkg/hwemu/layout"
 )
 
@@ -167,6 +168,8 @@ func renderCheckCorpusPowercap(t *testing.T, dir string, p *Profile, tree *Tree,
 	}
 	class := filepath.Join(tree.SysRoot, "class", "powercap")
 	for _, z := range zones {
+		// A capture stores the sysfs name through fsname.Encode.
+		zone := fsname.Decode(z.Name())
 		files, err := os.ReadDir(filepath.Join(captured, z.Name()))
 		if err != nil {
 			t.Fatal(err)
@@ -174,32 +177,32 @@ func renderCheckCorpusPowercap(t *testing.T, dir string, p *Profile, tree *Tree,
 		capturedFiles := map[string]bool{}
 		for _, f := range files {
 			capturedFiles[f.Name()] = true
-			got := filepath.Join(class, z.Name(), f.Name())
-			if rejects[z.Name()] && f.Name() == "constraint_0_power_limit_uw" {
+			got := filepath.Join(class, zone, f.Name())
+			if rejects[zone] && f.Name() == "constraint_0_power_limit_uw" {
 				rel, err := filepath.Rel(tree.Root, got)
 				if err != nil {
 					t.Fatal(err)
 				}
 				if !renderRefusesWrites(t, p, tree, filepath.ToSlash(rel)) {
-					t.Errorf("%s/%s accepts writes; machine.yaml lists the zone as rejecting", z.Name(), f.Name())
+					t.Errorf("%s/%s accepts writes; machine.yaml lists the zone as rejecting", zone, f.Name())
 				}
 				continue
 			}
 			want, _ := os.ReadFile(filepath.Join(captured, z.Name(), f.Name()))
 			if b, err := os.ReadFile(got); err != nil || string(b) != string(want) {
-				t.Errorf("%s/%s = %q (%v), want the captured %q", z.Name(), f.Name(), b, err, want)
+				t.Errorf("%s/%s = %q (%v), want the captured %q", zone, f.Name(), b, err, want)
 			}
 		}
-		rendered, err := os.ReadDir(filepath.Join(class, z.Name()))
+		rendered, err := os.ReadDir(filepath.Join(class, zone))
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, f := range rendered {
-			if strings.HasPrefix(f.Name(), z.Name()+":") {
+			if strings.HasPrefix(f.Name(), zone+":") {
 				continue // a child zone directory
 			}
 			if !capturedFiles[f.Name()] {
-				t.Errorf("%s/%s is rendered but not captured", z.Name(), f.Name())
+				t.Errorf("%s/%s is rendered but not captured", zone, f.Name())
 			}
 		}
 	}
