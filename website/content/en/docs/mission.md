@@ -18,4 +18,4 @@ To attain this goal, we also want to share the projects that pursue it with us. 
 
 ## Add a project
 
-Do you maintain or use a project that shares this goal? [Add it to this page](https://github.com/joulie-k8s/Joulie/edit/main/website/content/en/docs/mission.md) with a pull request: one sentence on what it does and how it differs from Joulie. If we describe your project wrongly, please correct us the same way.
+Do you maintain or use a project that shares this goal? [Add it to this page](https://github.com/joulie-k8s/Joulie/edit/main/website/content/en/docs/mission.md) with a pull request.
