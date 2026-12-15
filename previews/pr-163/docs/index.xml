@@ -9,4 +9,4 @@
 &lt;li&gt;&lt;a href="https://github.com/ml-energy/zeus"&gt;Zeus&lt;/a&gt; measures and optimizes the energy of deep learning workloads from within their own code, while Joulie works on the nodes and needs no change to that code.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id="add-a-project"&gt;Add a project&lt;/h2&gt;
-&lt;p&gt;Do you maintain or use a project that shares this goal? &lt;a href="https://github.com/joulie-k8s/Joulie/edit/main/website/content/en/docs/mission.md"&gt;Add it to this page&lt;/a&gt; with a pull request: one sentence on what it does and how it differs from Joulie. If we describe your project wrongly, please correct us the same way.&lt;/p&gt;</description></item></channel></rss>
+&lt;p&gt;Do you maintain or use a project that shares this goal? &lt;a href="https://github.com/joulie-k8s/Joulie/edit/main/website/content/en/docs/mission.md"&gt;Add it to this page&lt;/a&gt; with a pull request.&lt;/p&gt;</description></item></channel></rss>
