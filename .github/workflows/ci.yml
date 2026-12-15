@@ -33,7 +33,7 @@ jobs:
       - name: Test
         uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
         with:
-          version: "0.21.10"
+          version: "0.21.12"
           verb: call
           module: ./ci
           args: test --source=.
@@ -52,7 +52,7 @@ jobs:
       - name: Race detector
         uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
         with:
-          version: "0.21.10"
+          version: "0.21.12"
           verb: call
           module: ./ci
           args: race --source=.
@@ -71,7 +71,7 @@ jobs:
       - name: Lint and render the charts
         uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
         with:
-          version: "0.21.10"
+          version: "0.21.12"
           verb: call
           module: ./ci
           args: helm --source=.
@@ -91,7 +91,7 @@ jobs:
       - name: Run envtest suite
         uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
         with:
-          version: "0.21.10"
+          version: "0.21.12"
           verb: call
           module: ./ci
           args: envtest --source=.
@@ -110,7 +110,7 @@ jobs:
       - name: Run PromQL tests
         uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
         with:
-          version: "0.21.10"
+          version: "0.21.12"
           verb: call
           module: ./ci
           args: promql --source=.
@@ -136,7 +136,7 @@ jobs:
       - name: Run live tests
         uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
         with:
-          version: "0.21.10"
+          version: "0.21.12"
           verb: call
           module: ./ci
           args: prometheus-otlp-live --source=. --config=${{ matrix.config }}
@@ -154,7 +154,7 @@ jobs:
       - name: Run experiment sanity tests
         uses: dagger/dagger-for-github@27b130bf0f79a7f6fbbbe0fbca6760dc9bb40a77 # v8.4.1
         with:
-          version: "0.21.10"
+          version: "0.21.12"
           verb: call
           module: ./ci
           args: experiments --source=.
