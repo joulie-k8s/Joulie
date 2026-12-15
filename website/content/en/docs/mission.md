@@ -4,9 +4,9 @@ linkTitle: "Mission and Related Projects"
 weight: 50
 ---
 
-Our goal is to help make cloud computing more sustainable. This is why Joulie was started, and why we keep developing it.
+Our main goal is to contribute to sustainability in the cloud. This is our founding motivation, our mission, and the reason we are developing Joulie.
 
-No single tool gets there alone. The projects below share this goal and approach it from a different angle: have a look, one of them may fit your needs better than Joulie, or work well next to it.
+To attain this goal, we also want to share the projects that pursue it with us. We encourage you to have a look at them: they address the problem in a slightly different way, and may be useful for you.
 
 ## Related projects
 
