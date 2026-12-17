@@ -15,6 +15,7 @@ To attain this goal, we also want to share the projects that pursue it with us. 
 - <a href="https://github.com/kube-green/kube-green" target="_blank" rel="noopener">kube-green</a> shuts down workloads when nobody needs them, such as development environments at night, while Joulie manages the power of the nodes that stay in use.
 - <a href="https://github.com/kubernetes-sigs/scheduler-plugins/tree/master/pkg/trimaran/peaks" target="_blank" rel="noopener">Peaks</a> is a scheduler plugin that favours the node where a pod is predicted to add the least power, while Joulie favours the node with the most power headroom and also caps node power.
 - <a href="https://github.com/ml-energy/zeus" target="_blank" rel="noopener">Zeus</a> measures and optimizes the energy of deep learning workloads from within their own code, while Joulie works on the nodes and needs no change to that code.
+- <a href="https://github.com/elevated-systems/compute-gardener-scheduler" target="_blank" rel="noopener">Compute Gardener Scheduler</a> uses carbon intensity and time-of-use pricing to schedule jobs at the most carbon-efficient and cost-effective time.
 
 ## Add a project
 
